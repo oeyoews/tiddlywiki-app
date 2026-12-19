@@ -25,6 +25,7 @@ const config = {
     },
   ],
   files: ['dist', 'LICENSE'],
+  beforePack: './scripts/enable-nsis-details.js',
   mac: {
     artifactName: '${productName}-${version}-${arch}.${ext}',
     identity: false,
@@ -74,6 +75,7 @@ const config = {
     deleteAppDataOnUninstall: false,
     displayLanguageSelector: false,
     shortcutName: 'TiddlyWiki5 App',
+    include: 'installer.nsh',
   },
   publish: {
     provider: 'github',
