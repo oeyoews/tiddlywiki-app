@@ -2,62 +2,45 @@
 
 ## Project
 
-TiddlyWiki App is an Electron desktop shell around TiddlyWiki. It runs a local wiki server, manages wiki folders, tray/menubar UX, import/build/deploy flows, and auto-updates.
+Electron desktop shell for TiddlyWiki: local wiki server, wiki folder management, tray/menubar, import/build/GitHub deploy, auto-update.
 
-- Package manager: **pnpm** (see `pnpm-lock.yaml`; `tw5-typed` is patched under `patches/`)
-- Node: `>=18` (Volta pins `22.17.0`)
-- Stack: Electron + Vite (`vite-plugin-electron`) + TypeScript + TiddlyWiki + i18next
+- **pnpm** only (`pnpm-lock.yaml`; `tw5-typed` patched in `patches/`)
+- Node `>=18` (Volta: `22.17.0`)
+- Electron + Vite (`vite-plugin-electron`) + TypeScript + TiddlyWiki + i18next
+- Package is `"type": "commonjs"`; some files mix `require` / `import` (e.g. `src/utils/config.js`)
 
-## Layout
+## Where to change what
 
-| Path | Role |
+| Task | Start here |
 | --- | --- |
-| `src/main/` | Electron main process (`index.ts`, IPC) |
-| `src/preload/` | Preload bridge |
-| `src/renderer/` | Renderer-side injection / wiki UI hooks |
-| `src/utils/` | Shared helpers (wiki server, menubar, tray, updater, dialogs, GitHub saver, etc.) |
-| `src/modules/` | Feature modules (e.g. markdown importer) |
-| `src/i18n/` + `src/locales/` | i18n setup and `en-US` / `zh-CN` translations |
-| `@types/` | Shared TypeScript declarations |
-| `scripts/` | Build/release helpers (minify TW, locales, icons) |
-| `test/` | Playwright Electron tests |
-| `public/` | Static assets shipped with the app |
-| `electron-builder.ts` | Packaging / release config |
+| App startup / window / protocol | `src/main/index.ts` |
+| IPC channels | `src/main/ipc.ts` ↔ `src/preload/index.ts` ↔ callers in `src/renderer/` / injected scripts |
+| Menubar / tray | `src/utils/menubar/`, `src/utils/createTray.ts` |
+| Wiki init / server / build args | `src/utils/wiki/`, `src/utils/index.ts`, `src/utils/tiddlywiki.ts` |
+| Persisted settings | `src/utils/config.js` (`electron-conf`; defaults include `wikiPath`, `defaultPort`, `github.token`) |
+| User-visible strings | `src/locales/en-US/translation.json` **and** `src/locales/zh-CN/translation.json` via `src/i18n/` |
+| Shared types | `@types/` |
+| Packaging | `electron-builder.ts`, `scripts/minify-tw.js` |
 
-Path alias: `@/*` → `src/*` (Vite + `tsconfig.json`).
+Alias: `@/*` → `src/*`.
 
 ## Commands
 
 ```bash
 pnpm install
-pnpm run dev          # Vite + Electron
-pnpm run preview      # build then run electron .
-pnpm run build        # vite build + electron-builder
-pnpm run release      # build + minify TW + electron-builder
-pnpm test             # Playwright
+pnpm run dev       # Vite + Electron
+pnpm run preview   # build then `electron .`
+pnpm run build     # vite + electron-builder
+pnpm run release   # build + minify TW + electron-builder
+pnpm test          # Playwright (`test/electron.test.ts`)
 ```
 
-Prefer `pnpm` over `npm`/`yarn` when installing or running scripts.
+## Rules for agents
 
-## Conventions
-
-- Keep Electron process boundaries clear: main vs preload vs renderer; do not leak Node/Electron APIs into the wiki page without going through preload/IPC.
-- Prefer existing utilities under `src/utils/` (`config`, `logger`, menubar helpers, wiki constants) instead of reimplementing.
-- User-facing strings: add keys to both `en-US` and `zh-CN` translation files; wire via `i18next`.
-- Types: extend `@types/` when introducing shared interfaces used across main/utils.
-- Patches: dependency patches live in `patches/` and are declared in `package.json` → `pnpm.patchedDependencies`; update the patch if bumping the patched package.
-- Stay scoped: match local style; avoid drive-by refactors, new docs, or unrelated file churn.
-- Do not commit secrets, tokens, or local wiki data. Do not force-push or amend unless explicitly asked.
-
-## Wiki / TiddlyWiki notes
-
-- Wiki folders are normal TiddlyWiki directories (`tiddlywiki.info`, tiddlers, etc.).
-- Server startup/build args live under `src/utils/wiki/`.
-- Default wiki/port behavior is driven by `src/utils/config` (`electron-conf`).
-- Custom protocol: `tiddlywiki://` (see main process / `importWeb`).
-
-## Testing & release
-
-- UI/E2E: `test/electron.test.ts` via Playwright.
-- Packaging: `electron-builder.ts`; release pipeline may run `scripts/minify-tw.js`.
-- When changing IPC or preload surface, update both sides and any renderer callers in the same change.
+- Respect process boundaries: Node/Electron APIs reach the wiki page only via preload/IPC.
+- Change IPC surface in the same PR: main handler + preload + renderer/inject callers.
+- Prefer existing helpers in `src/utils/` over new abstractions.
+- i18n: every new string needs both locale files.
+- Do not edit generated/output trees: `dist/`, `release/`, `node_modules/`.
+- Do not commit secrets (GitHub token lives in conf), local wiki data, or bump patched deps without updating `patches/`.
+- Match local style (including Chinese comments where already used); no drive-by refactors or unsolicited docs.

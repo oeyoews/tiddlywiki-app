@@ -12,7 +12,7 @@ let spawn: null;
 let pngquantDir = path.join(
   app.isPackaged
     ? process.resourcesPath
-    : path.join(__dirname, '..', 'resources'),
+    : path.join(__dirname, '../..', 'resources'), // dist/chunks → 项目根/resources
   'pngquant'
 );
 // let pngquant: any;

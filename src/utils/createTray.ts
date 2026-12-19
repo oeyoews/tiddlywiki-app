@@ -1,5 +1,5 @@
 import { app, Menu, Tray, BrowserWindow } from 'electron';
-import { getAppIcon, getMenuIcon } from './icon';
+import { getTrayIcon, getMenuIcon } from './icon';
 import { getPlatform } from './getPlatform';
 import { log } from '@/utils/logger';
 import { t } from 'i18next';
@@ -13,8 +13,7 @@ export function createTray(
   const platform = getPlatform();
 
   if (!server.tray) {
-
-    server.tray = new Tray(getAppIcon()!);
+    server.tray = new Tray(getTrayIcon());
     server.tray.on('click', () => {
       if (!win.isVisible() || win.isMinimized()) {
         win.show();
@@ -23,6 +22,8 @@ export function createTray(
         win.minimize();
       }
     });
+  } else {
+    server.tray.setImage(getTrayIcon());
   }
   server.tray.setToolTip(t('tray.tooltip'));
   const contextMenu = Menu.buildFromTemplate([

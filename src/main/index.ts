@@ -7,7 +7,7 @@ import {
   nativeTheme,
   BrowserWindowConstructorOptions,
 } from 'electron';
-import { getAppIcon } from '@/utils/icon';
+import { getAppIcon, getTrayIcon } from '@/utils/icon';
 
 import { createMenuTemplate, initWiki } from '@/utils/index';
 import { config, DEFAULT_WIKI_DIR } from '@/utils/config';
@@ -27,13 +27,14 @@ export const TWProtocol = 'tiddlywiki';
 const startTime = performance.now(); // 记录启动时间
 
 // 环境变量配置
+// 运行时入口在 dist/main 或 dist/chunks，其上一级即 dist/
 const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
-process.env.APP_ROOT = path.join(__dirname, '..');
-
-process.env.DIST = path.join(process.env.APP_ROOT, 'dist');
+const DIST_DIR = path.join(__dirname, '..');
+process.env.APP_ROOT = path.join(DIST_DIR, '..'); // 开发=项目根；打包=asar 根
+process.env.DIST = DIST_DIR;
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
   ? path.join(process.env.APP_ROOT, 'public')
-  : process.env.DIST;
+  : DIST_DIR;
 
 export const processEnv = {
   VITE_PUBLIC: process.env.VITE_PUBLIC,
@@ -270,7 +271,7 @@ const initApp = async () => {
       log.info('Update theme');
       win.setIcon(getAppIcon()!); // 更新任务栏图标
       if (server?.tray) {
-        server.tray.setImage(getAppIcon()!); // 更新托盘icon
+        server.tray.setImage(getTrayIcon()); // 更新托盘icon
       }
     });
   });

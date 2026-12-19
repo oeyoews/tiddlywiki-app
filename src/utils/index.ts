@@ -628,7 +628,10 @@ export async function toggleIcon(enable: Boolean) {
   log.info('toggle men icon', enable);
   server.menu = Menu.buildFromTemplate(createMenuTemplate());
   Menu.setApplicationMenu(server.menu);
-  restartDialog();
+  // 同步刷新托盘菜单图标
+  import('@/utils/createTray').then(({ createTray }) =>
+    createTray(win, server)
+  );
 }
 
 // export async function toggleEnableBeta(enable: Boolean) {

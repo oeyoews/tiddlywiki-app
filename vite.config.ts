@@ -1,7 +1,21 @@
-import { defineConfig } from 'vite';
+import { defineConfig, Plugin } from 'vite';
 import path from 'path';
+import fs from 'fs';
 import pkg from './package.json';
 import electron from 'vite-plugin-electron';
+
+/** vite-plugin-electron 默认 publicDir:false，需手动把 public 拷进 dist */
+function copyPublicAssets(): Plugin {
+  return {
+    name: 'copy-public-assets',
+    closeBundle() {
+      const from = path.resolve(__dirname, 'public');
+      const to = path.resolve(__dirname, 'dist');
+      if (!fs.existsSync(from)) return;
+      fs.cpSync(from, to, { recursive: true });
+    },
+  };
+}
 
 export default defineConfig(({ command }) => {
   const isBuild = command === 'build';
@@ -25,6 +39,7 @@ export default defineConfig(({ command }) => {
                 '@': path.resolve(__dirname, 'src'),
               },
             },
+            plugins: isBuild ? [copyPublicAssets()] : [],
             build: {
               emptyOutDir: !isBuild,
               minify: isBuild,
