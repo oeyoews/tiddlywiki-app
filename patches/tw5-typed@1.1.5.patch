@@ -1,0 +1,13 @@
+diff --git a/src/modules/server/index.d.ts b/src/modules/server/index.d.ts
+index ea05fdeb3e36f07bc255c97b7ee400d44513e254..ffb94d83e5cec56a05e251080932a2d1ec5195ea 100644
+--- a/src/modules/server/index.d.ts
++++ b/src/modules/server/index.d.ts
+@@ -97,7 +97,7 @@ declare module 'tiddlywiki' {
+       authorizationType: 'readers' | 'writers',
+       username?: string,
+     ): boolean;
+-    close(): void;
++    close(callback): http.Server<typeof http.IncomingMessage, typeof http.ServerResponse>;
+   }
+ 
+   export interface ServerEndpointContext {
