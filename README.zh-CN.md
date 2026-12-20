@@ -64,6 +64,11 @@
 - 📦 npm 或 yarn
 - 📦 git
 
+在 Linux 上执行 `pnpm run build` / `release` 时会打 **pacman** 包。该步骤经 [fpm](https://github.com/jordansissel/fpm) 完成，依赖 **`bsdtar`** 生成 `.MTREE`。若日志里出现 `bsdtar` 且进程退出码为 127，请先安装：
+
+- Fedora：`sudo dnf install bsdtar`（仅安装 `libarchive` 不会带上 `bsdtar` 可执行文件）
+- Arch / Manjaro：一般已随 `libarchive` 提供
+
 ### 🚀 本地开发
 
 ```bash
@@ -86,4 +91,4 @@ npm run dev
 
 ## 📚 相关项目
 
-* [UseWiki2](https://github.com/oeyoews/usewiki2)
+- [UseWiki2](https://github.com/oeyoews/usewiki2)

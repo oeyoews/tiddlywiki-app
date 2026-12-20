@@ -64,6 +64,11 @@ A TiddlyWiki desktop application that provides a smoother desktop experience.
 - 📦 npm or yarn
 - 📦 git
 
+On Linux, `electron-builder` targets include **pacman**. That step uses [fpm](https://github.com/jordansissel/fpm), which needs **`bsdtar`** to generate `.MTREE`. If packaging fails with exit code 127 and a `bsdtar` command in the log, install it:
+
+- Fedora: `sudo dnf install bsdtar` (`libarchive` alone does not install the `bsdtar` binary)
+- Arch / Manjaro: usually provided by `libarchive`
+
 ### 🚀 Local Development
 
 ```bash
@@ -92,7 +97,7 @@ As for concerns about "blank versions scaring away new users," I won't discuss t
 
 ## 📚 Related Projects
 
-* [UseWiki2](https://github.com/oeyoews/usewiki2)
+- [UseWiki2](https://github.com/oeyoews/usewiki2)
 
 <!-- --no-optional -->
 <!-- --ignore-scripts -->
