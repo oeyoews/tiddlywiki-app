@@ -2,6 +2,7 @@
   "name": "tiddlywiki-app",
   "version": "4.9.16",
   "description": "TiddlyWiki App",
+  "desktopName": "tiddlywiki-app",
   "main": "./dist/main/index.js",
   "repository": {
     "type": "git",
